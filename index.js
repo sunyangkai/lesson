@@ -3,7 +3,7 @@ const path = require('path');
 const xlsx = require('xlsx');
 
 // 设置输入输出目录
-const inputDir = path.join(__dirname, 'plan');
+const inputDir = path.join(__dirname, 'input');
 const outputDir = path.join(__dirname, 'output');
 
 // 创建输出目录
