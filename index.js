@@ -3,7 +3,7 @@ const path = require('path');
 const xlsx = require('xlsx');
 
 // 设置输入输出目录
-const inputDir = path.join(__dirname, 'input');
+const inputDir = path.join(__dirname, 'input/data');
 const outputDir = path.join(__dirname, 'output');
 
 // 创建输出目录
@@ -16,6 +16,7 @@ const xlsxFiles = fs.readdirSync(inputDir)
     .filter(file => path.extname(file) === '.xlsx');
 
 const jsonData = {};
+const keyJsonData = {}
 xlsxFiles.forEach(file => {
     const filePath = path.join(inputDir, file);
     if (filePath.includes('包2-1') || true) {
@@ -44,6 +45,19 @@ xlsxFiles.forEach(file => {
                     },
                     rows: sheetRows.filter((row, index) => row['__EMPTY'] && index > 2)
                 };
+                keyJsonData[filename] = {
+                    head: {
+                        theme: sheetRows[1]['__EMPTY_1'], // 课程方向和名称
+                        packageName: sheetRows[1]['__EMPTY'], // 采购包编号及名称
+                        packageNo: filename.match(/包\d+(?:-\d+)?/)[0], // 采购包编号
+                    },
+                    rows: sheetRows.filter((row, index) => row['__EMPTY'] && index > 2).map(row => ({
+                        '主题': row['__EMPTY'],
+                        '针对人员': row['__EMPTY_2'],
+                        '内容': row['__EMPTY_3'] + row['__EMPTY_4'] +  row['__EMPTY_5'] + row['__EMPTY_6'],
+                        '讲师':  Array.isArray(row['__EMPTY_7']) ? row['__EMPTY_7'].join('、') : row['__EMPTY_7'],
+                    }))
+                };
             });
             // 写入JSON文件
         } catch (error) {
@@ -52,6 +66,8 @@ xlsxFiles.forEach(file => {
     }
 });
 fs.writeFileSync(path.join(outputDir, '汇总数据.json'), JSON.stringify(jsonData, null, 2), 'utf8');
+fs.writeFileSync(path.join(outputDir, '核心汇总数据.json'), JSON.stringify(keyJsonData, null, 2), 'utf8');
+
 
 generateNewData(jsonData);
 function combineObject(obj1, obj2) {
